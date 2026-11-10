@@ -12,7 +12,6 @@ class DashboardConsumer(AsyncWebsocketConsumer):
         # Join room group
         await self.channel_layer.group_add(self.room_group_name, self.channel_name)
         await self.accept()
-        await self.send(text_data=json.dumps({"message": "connected..."}))
 
     async def receive(self, text_data=None, bytes_data=None):
         # le navigateur n'envoie rien dans ce TP
@@ -24,5 +23,13 @@ class DashboardConsumer(AsyncWebsocketConsumer):
     # Receive message from group
     async def sensor_temperature(self, event):
         message = event["message"]
-        # Send message to WebSocket
-        await self.send(text_data=json.dumps({"message": message['payload']}))
+        try:
+            data = json.loads(message["payload"])
+        except (ValueError, TypeError):
+            return
+        # format attendu par l'app Flutter : {"valeur": ..., "date_prise": ...}
+        await self.send(text_data=json.dumps({
+            "valeur": data.get("valeur", data.get("value")),
+            "date_prise": data.get("date_prise"),
+            "message": message["payload"],   # pour la page web dashboard.html
+        }))

@@ -7,13 +7,16 @@ from mqttasgi.consumers import MqttConsumer
 from .models import Mesure
 
 TOPIC = 'sensor/data'
-GROUP_NAME = 'sensor_data'
+GROUP_NAME = 'sensor_temperature'
 
 
 class GrandeurMqttConsumer(MqttConsumer):
 
     async def connect(self):
-        # s'abonner au topic MQTT (QoS 2 = exactement une fois)
+        # se (ré)abonner au topic MQTT (QoS 2 = exactement une fois)
+        # unsubscribe d'abord : après une reconnexion, mqttasgi croit être
+        # encore abonné et n'envoie plus le SUBSCRIBE au broker -> plus aucun message
+        await self.unsubscribe(TOPIC)
         await self.subscribe(TOPIC, 2)
         # rejoindre le group Redis
         self.room_group_name = GROUP_NAME

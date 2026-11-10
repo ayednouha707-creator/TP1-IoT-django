@@ -62,7 +62,9 @@ CHANNEL_LAYERS = {
         # "BACKEND": "channels.layers.InMemoryChannelLayer",
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("127.0.0.1", 6379)],
+            # socket_timeout > 5 s : redis-py 8 coupe à 5 s, exactement comme le
+            # BRPOP de channels_redis -> TimeoutError qui tue le consumer MQTT
+            "hosts": [{"address": "redis://127.0.0.1:6379", "socket_timeout": 30}],
         },
     },
 }

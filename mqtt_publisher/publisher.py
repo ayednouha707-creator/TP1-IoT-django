@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import paho.mqtt.client as mqtt
 
 #MQTT config
-MQTT_BROKER = "localhost"
+MQTT_BROKER = "127.0.0.1"
 MQTT_PORT = 1883
 MQTT_TOPIC = "sensor/data"
 
